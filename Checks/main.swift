@@ -71,3 +71,30 @@ let balanced = TeamJob.distribute(persisted.jobs, among: team)
 precondition(balanced[team[1].id]?.first?.id == jobs[0].id || balanced[team[1].id]?.first?.id == planned.jobs[0].id)
 precondition(!balanced.values.joined().contains { $0.done })
 precondition(balanced[team[2].id]?.count == 4)
+
+var project = ProjectData()
+let doc = "memory/shared.md"
+try project.receive(doc, text: "v1", sha: "first")
+try project.draft(doc, text: "local")
+do {
+    try project.receive(doc, text: "v2", sha: "second")
+    fatalError("Overwrote local changes")
+} catch ProjectProblem.conflict {
+    precondition(project.files[doc]?.text == "local" && project.files[doc]?.sha == "first")
+}
+var qa = team[0]
+qa.teamRole = "QA"
+project.access[qa.id] = ProjectAccess(enabled: true, paths: [doc], drive: false, roleSkills: true)
+project.folder = "https://drive.google.com/drive/folders/example"
+let offline = try JSONDecoder().decode(ProjectData.self, from: JSONEncoder().encode(project))
+let context = offline.context(for: qa)
+precondition(context.contains(doc) && context.contains("skills/qa/SKILL.md"))
+precondition(!context.contains(project.folder) && !context.contains("README.md"))
+precondition(offline.context(for: team[1]).isEmpty)
+precondition(ProjectData.driveURL(project.folder) != nil && ProjectData.driveURL("https://drive.google.com.evil.invalid/file/d/test") == nil)
+precondition(!ProjectRemote.allowed("../private.md") && !ProjectRemote.allowed(".git/config.json"))
+precondition(ProjectRemote.allowed("episodes/EP01/brief.md"))
+let board = SharedBoard(persisted.jobs, members: team)
+let decoded = try SharedBoard.decode(String(decoding: JSONEncoder().encode(board), as: UTF8.self))
+precondition(decoded.jobs[1].done && decoded.jobs[0].lockedTo == team[1].id)
+precondition(decoded.assignments == board.assignments)

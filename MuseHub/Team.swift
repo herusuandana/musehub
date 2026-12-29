@@ -24,10 +24,11 @@ final class TeamSession: ObservableObject {
         UserDefaults.standard.removeObject(forKey: "team.history")
     }
 
-    func start(_ members: [AccountSlot], topic: String, rounds: Int, store: AccountStore) {
+    func start(_ members: [AccountSlot], topic: String, rounds: Int, store: AccountStore, project: ProjectData) {
         guard !running, !store.sending, !topic.isEmpty,
               members.allSatisfy({ store.browsers[$0.id]?.isLoading == false }) else { return }
-        let plan = Discussion(members: members, rounds: rounds)
+        var plan = Discussion(members: members, rounds: rounds)
+        for agent in members { plan.onboarding[agent.id] = project.context(for: agent) }
         guard plan.next != nil else { return }
         discussion = plan
         running = true
@@ -122,6 +123,7 @@ final class TeamSession: ObservableObject {
 }
 
 struct TeamView: View {
+    @EnvironmentObject private var project: ProjectHubStore
     @EnvironmentObject private var store: AccountStore
     @Environment(\.scenePhase) private var phase
     @AppStorage("english") private var english = false
@@ -197,6 +199,7 @@ struct TeamView: View {
                     }
                 }
                 jobsSection
+                NavigationLink(english ? "Sync task board" : "Sinkronkan papan tugas") { ProjectEditor(path: ProjectData.board) }
                 Section(english ? "Discussion" : "Diskusi") {
                     TextField(english ? "Goal" : "Tujuan", text: $topic, axis: .vertical)
                     Stepper("\(rounds) " + (english ? "rounds" : "putaran"), value: $rounds, in: 1...3)
@@ -204,13 +207,18 @@ struct TeamView: View {
                     Button(english ? "Start discussion" : "Mulai diskusi") { confirm = true }
                         .disabled(!ready)
                         .confirmationDialog(english ? "Share replies automatically?" : "Bagikan jawaban otomatis?", isPresented: $confirm, titleVisibility: .visible) {
-                            Button(english ? "Start" : "Mulai") { team.start(members, topic: topic, rounds: rounds, store: store) }
+                            Button(english ? "Start" : "Mulai") { team.start(members, topic: topic, rounds: rounds, store: store, project: project.data) }
                         } message: {
-                            Text(confirmation)
+                            Text(confirmation + (english ? " · Enabled project references are shared on the first turn." : " · Referensi proyek yang diaktifkan dikirim pada giliran pertama."))
                         }
                 }
             }
             Section(english ? "Local history" : "Riwayat lokal") {
+                if !team.running && !team.history.isEmpty {
+                    NavigationLink(english ? "Review a team report" : "Tinjau laporan tim") {
+                        ProjectEditor(path: "communication/\(UUID().uuidString).md", initial: team.history.joined(separator: "\n\n"))
+                    }
+                }
                 ForEach(team.history.indices.reversed(), id: \.self) { i in Text(team.history[i]).textSelection(.enabled) }
                 if !team.running && !team.history.isEmpty { Button(english ? "Clear history" : "Hapus riwayat", role: .destructive) { team.clear() } }
             }

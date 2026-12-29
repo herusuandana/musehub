@@ -236,7 +236,7 @@ private struct APIKey: Codable, Identifiable {
     var value = ""
 }
 
-private enum Keychain {
+enum Keychain {
     private static let service = "com.heru.musehub.network"
 
     static func load<T: Decodable>(_ type: T.Type, account: String) throws -> T? {

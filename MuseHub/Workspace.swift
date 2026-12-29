@@ -186,6 +186,7 @@ struct WorkspaceView: View {
                 } else { WorkspaceProfilePicker(slots: slots, english: english, selection: $store.selectedProfile) }
             }
             Section {
+                if let compose { NavigationLink("Project Hub") { ProjectHubView(compose: compose) } }
                 NavigationLink(text("Tim otonom", "Autonomous team")) { TeamView() }
                 NavigationLink("Muse Talk") { talk }
                 NavigationLink(text("Polling", "Polls")) { polls }

@@ -4,6 +4,13 @@ Proyek iOS SwiftUI yang dibuat dari nol untuk mengelola slot akun Muse.
 
 Khusus muse.ai: hingga 10 profil terpisah. Tambahkan akun setelah login atau pilih Pulihkan sesi lama. Buka profil agen di Muse lalu pilih Sesi > … > Sinkronkan profil agen. Untuk saldo terakhir, buka Usage di Muse lalu pilih Baca kuota Muse. Pembacaan bergantung pada tampilan situs. Jumlah pembukaan profil bukan saldo token.
 
+## Project Hub
+
+1. Di setiap akun Muse, hubungkan GitHub ke `herusuandana/dunia-piko` dan Google Drive ke folder proyek yang disetujui. Uji akses baca README.md dari chat. Izin ditentukan oleh konektor, bukan oleh pilihan file MuseHub.
+2. Di Ruang > Project Hub, simpan URL folder Drive. Pilih profil, aktifkan onboarding, pilih dokumen, dan tinjau pesan. Tanpa token aplikasi, gunakan Rujuk file untuk menambahkan jalur repo yang belum terdaftar. Tidak ada kredensial dalam pesan. Skill otomatis mencocokkan kata tugas dengan nama folder `skills/<peran>/SKILL.md`. Konteks berupa jalur dan instruksi baca, bukan salinan filesystem. Balasan diskusi dapat dibaca anggota tim lain.
+3. Opsional: untuk unduh, riwayat, dan publikasi langsung, simpan fine-grained token khusus repo proyek di Keychain. Contents: read untuk membaca, write untuk menerbitkan. Jangan tempel token di chat atau file. Perbarui daftar file, buka dokumen lalu Unduh / bandingkan. Draf tersimpan di perangkat setelah Simpan draf offline. Impor folder Markdown dari Files tidak mengunggah apa pun.
+4. Tinjau isi sebelum Terbitkan draf ke main. Jika konflik, bandingkan, gabungkan di editor, simpan hasil dan terbitkan. Pulihkan versi lama melalui riwayat sebagai revisi baru. Papan tugas memakai `tasks/board.json`: muat tugas lokal lalu simpan dan terbitkan, atau unduh lalu terapkan dengan konfirmasi. Indeks media menyimpan tautan, bukan isi file Drive. Laporan tim hanya diunggah jika diterbitkan manual.
+
 ## Tim otonom
 
 Aktifkan Pertahankan sesi lain. Buka satu chat proyek per akun. Di Ruang > Tim otonom, pilih koordinator dan matikan peserta yang tidak perlu. Sesi terbuka ikut otomatis; keahlian bersifat opsional. Jika koordinator tidak aktif, profil aktif pertama memimpin. Tugas tertunda dibagi merata menurut jumlah tugas di antara anggota selain koordinator. Ketuk tugas untuk mengunci pekerjaan berjalan atau menandainya selesai. Perubahan tim berlaku untuk diskusi berikutnya, bukan untuk pesan yang sudah terkirim.
