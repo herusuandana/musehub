@@ -137,6 +137,17 @@ struct TeamView: View {
         return [first] + active.filter { $0.id != first.id }
     }
 
+    private var confirmation: String {
+        let names = members.map(\.name).joined(separator: ", ")
+        let limit = members.count * rounds + 1
+        return english ? "\(names) · Up to \(limit) messages" : "\(names) · Maksimal \(limit) pesan"
+    }
+
+    private var ready: Bool {
+        members.count >= 2 && !topic.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+            members.allSatisfy { store.browsers[$0.id]?.isLoading == false }
+    }
+
     var body: some View {
         Form {
             if team.running {
@@ -165,11 +176,11 @@ struct TeamView: View {
                     Stepper("\(rounds) " + (english ? "rounds" : "putaran"), value: $rounds, in: 1...3)
                     Text(english ? "Include the coordinator and at least one other role. Keep this screen open. Each turn can spend tokens." : "Isi peran koordinator dan minimal satu anggota. Biarkan layar ini terbuka. Setiap giliran dapat memakai token.").font(.footnote)
                     Button(english ? "Start discussion" : "Mulai diskusi") { confirm = true }
-                        .disabled(members.count < 2 || members.contains { store.browsers[$0.id]?.isLoading != false } || topic.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(!ready)
                         .confirmationDialog(english ? "Share replies automatically?" : "Bagikan jawaban otomatis?", isPresented: $confirm, titleVisibility: .visible) {
                             Button(english ? "Start" : "Mulai") { team.start(members, topic: topic, rounds: rounds, store: store) }
                         } message: {
-                            Text(members.map(\.name).joined(separator: ", ") + " · " + (english ? "Up to" : "Maksimal") + " \(members.count * rounds + 1) " + (english ? "messages" : "pesan"))
+                            Text(confirmation)
                         }
                 }
             }

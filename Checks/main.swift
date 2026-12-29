@@ -31,3 +31,24 @@ do {
 } catch CocoaError.fileReadCorruptFile {
     precondition(defaults.data(forKey: "profiles.v2") == invalid)
 }
+
+let team = Array(migrated.archived.prefix(3))
+for rounds in 1...3 {
+    var session = Discussion(members: team, rounds: rounds)
+    for turn in 0...team.count * rounds {
+        let author = team[turn % team.count]
+        precondition(session.next?.id == author.id)
+        precondition(session.accept("reply-\(turn)", from: author.id))
+    }
+    precondition(session.next == nil && session.replies.count == session.limit)
+}
+var stopped = Discussion(members: team, rounds: 2)
+stopped.stop()
+precondition(stopped.next == nil && !stopped.accept("late", from: team[0].id))
+var duplicate = Discussion(members: team, rounds: 1)
+precondition(duplicate.accept("Report", from: team[0].id))
+precondition(!duplicate.accept(" report ", from: team[1].id) && duplicate.next == nil)
+var wrong = Discussion(members: team, rounds: 1)
+precondition(!wrong.accept("wrong", from: team[1].id) && wrong.next == nil)
+precondition(Discussion(members: team, rounds: 4).next == nil)
+precondition(Discussion(members: [team[0]], rounds: 1).next == nil)

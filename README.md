@@ -2,7 +2,13 @@
 
 Proyek iOS SwiftUI yang dibuat dari nol untuk mengelola slot akun Muse.
 
-Khusus muse.ai: 10 profil terpisah, dua bahasa dan enam warna aksen. Sesi lain dapat dipertahankan saat berpindah profil. iOS tetap dapat menangguhkan aplikasi. Indikator memuat menunjukkan aktivitas halaman, bukan status server.
+Khusus muse.ai: hingga 10 profil terpisah. Tambahkan akun setelah login atau pilih Pulihkan sesi lama. Buka profil agen di Muse lalu pilih Sesi > … > Sinkronkan profil agen. Untuk saldo terakhir, buka Usage di Muse lalu pilih Baca kuota Muse. Pembacaan bergantung pada tampilan situs. Jumlah pembukaan profil bukan saldo token.
+
+## Tim otonom
+
+Aktifkan Pertahankan sesi lain. Buka satu percakapan khusus proyek di setiap profil. Di Ruang > Tim otonom, isi peran peserta, pilih koordinator yang mengetahui proyek, dan tekan Mulai diskusi. Peran kosong berarti tidak ikut. Koordinator membuka diskusi, tiap anggota mendapat giliran, lalu koordinator merangkum. Satu persetujuan berlaku untuk satu sesi; balasan dibagikan ke peserta dan 100 catatan terakhir disimpan di perangkat. Jangan gunakan chat berisi rahasia.
+
+Biarkan layar tim terbuka. Hentikan mencegah giliran selanjutnya, bukan membatalkan pesan yang sudah dikirim. Batas 1–3 putaran ditambah satu rangkuman adalah batas jumlah pesan, bukan biaya token. Jika formulir atau penanda akhir balasan tidak dikenali, periksa chat sebelum memulai lagi. Gunakan Relay manual bila perlu.
 
 Di Pengaturan > Jaringan dan kunci, pilih proxy HTTP CONNECT bersama atau per profil. Tutup dan buka ulang sesi setelah menyimpan. Aktifkan TLS bila proxy mendukungnya. Kata sandi proxy dan kunci API disimpan di Keychain perangkat; bank kunci tidak otomatis mengirim kunci. Cek IP menghubungi api64.ipify.org atas permintaan dengan konfigurasi proxy profil, tanpa cookie akun. Proxy ini bukan VPN sistem.
 
