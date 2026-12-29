@@ -7,6 +7,7 @@
 
 /* Begin PBXBuildFile section */
 		A00000010000000000000006 = {isa = PBXBuildFile; fileRef = A00000110000000000000006; };
+		A0000001000000000000000B = {isa = PBXBuildFile; fileRef = A0000011000000000000000B; };
 		A00000010000000000000001 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000110000000000000001 /* App.swift */; };
 		A00000010000000000000002 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000110000000000000002 /* Models.swift */; };
 		A00000010000000000000003 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000110000000000000003 /* RootView.swift */; };
@@ -29,6 +30,7 @@
 		A00000110000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkSettings.swift; sourceTree = "<group>"; };
 		A00000110000000000000009 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workspace.swift; sourceTree = "<group>"; };
 		A0000011000000000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profiles.swift; sourceTree = "<group>"; };
+		A0000011000000000000000B = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -37,7 +39,7 @@
 
 /* Begin PBXGroup section */
 		A00000300000000000000001 = {isa = PBXGroup; children = (A00000300000000000000002, A00000300000000000000003); sourceTree = "<group>"; };
-		A00000300000000000000002 /* MuseHub */ = {isa = PBXGroup; children = (A0000011000000000000000A, A00000110000000000000009, A00000110000000000000008, A00000110000000000000007, A00000110000000000000001, A00000110000000000000002, A00000110000000000000003, A00000110000000000000004, A00000110000000000000005, A00000110000000000000006); path = MuseHub; sourceTree = "<group>"; };
+		A00000300000000000000002 /* MuseHub */ = {isa = PBXGroup; children = (A0000011000000000000000B, A0000011000000000000000A, A00000110000000000000009, A00000110000000000000008, A00000110000000000000007, A00000110000000000000001, A00000110000000000000002, A00000110000000000000003, A00000110000000000000004, A00000110000000000000005, A00000110000000000000006); path = MuseHub; sourceTree = "<group>"; };
 		A00000300000000000000003 /* Products */ = {isa = PBXGroup; children = (A00000100000000000000001); name = Products; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
@@ -50,7 +52,7 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		A00000200000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000010000000000000006); runOnlyForDeploymentPostprocessing = 0; };
+		A00000200000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000010000000000000006, A0000001000000000000000B); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -58,8 +60,8 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		A00000700000000000000001 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; INFOPLIST_FILE = MuseHub/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.heru.musehub; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1"; }; name = Debug; };
-		A00000700000000000000002 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; INFOPLIST_FILE = MuseHub/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.heru.musehub; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1"; }; name = Release; };
+		A00000700000000000000001 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; INFOPLIST_FILE = MuseHub/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.heru.musehub; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1"; }; name = Debug; };
+		A00000700000000000000002 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; INFOPLIST_FILE = MuseHub/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.heru.musehub; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1"; }; name = Release; };
 		A00000700000000000000003 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO;}; name = Debug; };
 		A00000700000000000000004 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO;}; name = Release; };
 /* End XCBuildConfiguration section */

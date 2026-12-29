@@ -6,6 +6,11 @@ private extension String {
     var workspaceTrimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 
+private let workspaceScope = (
+    id: "Ruang kerja lokal. Pesan tidak dikirim ke Muse kecuali Anda mengetuk Relay dan mengonfirmasi pengiriman setelah meninjau.",
+    en: "Local workspace. Messages are not sent to Muse unless you tap Relay, review, and confirm sending."
+)
+
 private struct WorkspaceRoom: Codable, Identifiable {
     var id = UUID()
     var name: String
@@ -18,6 +23,7 @@ private struct WorkspaceMessage: Codable, Identifiable {
     var roomID: UUID
     var text: String
     var mentions: [UUID]
+    var isMuseReply: Bool? = nil
 }
 
 private struct WorkspacePoll: Codable, Identifiable {
@@ -45,6 +51,7 @@ private struct WorkspaceSkill: Codable, Identifiable {
     var id = UUID()
     var name: String
     var ownerID: UUID
+    var instructions: String? = nil
 }
 
 private struct WorkspaceSnapshot: Codable {
@@ -60,7 +67,7 @@ private struct WorkspaceSnapshot: Codable {
 @MainActor
 private final class WorkspaceStore: ObservableObject {
     @Published var snapshot: WorkspaceSnapshot { didSet { save() } }
-    @Published var selectedProfile: UUID
+    @Published var selectedProfile: UUID?
     @Published var selectedRoom: UUID?
     @Published private(set) var storageFailed = false
 
@@ -71,9 +78,13 @@ private final class WorkspaceStore: ObservableObject {
         let saved = (raw as? Data).flatMap { try? JSONDecoder().decode(WorkspaceSnapshot.self, from: $0) }
         let initial = saved ?? WorkspaceSnapshot()
         snapshot = initial
-        selectedProfile = slots.first?.id ?? UUID()
+        selectedProfile = slots.first?.id
         selectedRoom = initial.rooms.first?.id
         storageFailed = raw != nil && saved == nil
+    }
+
+    func reconcileSelection(with slots: [AccountSlot]) {
+        if !slots.contains(where: { $0.id == selectedProfile }) { selectedProfile = slots.first?.id }
     }
 
     private func save() {
@@ -88,20 +99,22 @@ private final class WorkspaceStore: ObservableObject {
         selectedRoom = room.id
     }
 
-    func post(_ text: String, roomID: UUID, slots: [AccountSlot]) {
-        let mentions = slots.enumerated().compactMap { index, slot -> UUID? in
+    func post(_ text: String, roomID: UUID, slots: [AccountSlot], isMuseReply: Bool = false) {
+        guard let selectedProfile, slots.contains(where: { $0.id == selectedProfile }) else { return }
+        let mentions = (isMuseReply ? [] : slots).enumerated().compactMap { index, slot -> UUID? in
             let pattern = #"(?<![\p{L}\p{N}_@])@muse"# + String(index + 1) + #"(?![\p{L}\p{N}_])"#
             return text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) == nil ? nil : slot.id
         }
-        snapshot.messages.append(WorkspaceMessage(profileID: selectedProfile, roomID: roomID, text: text, mentions: mentions))
+        snapshot.messages.append(WorkspaceMessage(profileID: selectedProfile, roomID: roomID, text: text, mentions: mentions, isMuseReply: isMuseReply ? true : nil))
     }
 
     func vote(_ pollID: UUID, option: Int) {
-        guard let index = snapshot.polls.firstIndex(where: { $0.id == pollID }) else { return }
+        guard let selectedProfile, let index = snapshot.polls.firstIndex(where: { $0.id == pollID }) else { return }
         snapshot.polls[index].votes[selectedProfile] = option
     }
 
     func submitRequest(_ text: String) {
+        guard let selectedProfile else { return }
         var request = WorkspaceRequest(profileID: selectedProfile, text: text)
         if snapshot.automaticApproval { request.status = .approved }
         snapshot.requests.append(request)
@@ -113,7 +126,7 @@ private final class WorkspaceStore: ObservableObject {
     }
 
     func transfer(_ skill: WorkspaceSkill, to profileID: UUID) {
-        guard let index = snapshot.skills.firstIndex(where: { $0.id == skill.id && $0.ownerID == selectedProfile }) else { return }
+        guard let selectedProfile, let index = snapshot.skills.firstIndex(where: { $0.id == skill.id && $0.ownerID == selectedProfile }) else { return }
         snapshot.skills[index].ownerID = profileID
     }
 
@@ -130,12 +143,21 @@ struct WorkspaceView: View {
     }
 
     let slots: [AccountSlot]
+    private let compose: ((UUID, String) -> Void)?
     @AppStorage("english") private var english = false
     @StateObject private var store: WorkspaceStore
 
+    init(slots: [AccountSlot], compose: @escaping (UUID, String) -> Void) {
+        self.init(slots: slots, relay: compose)
+    }
 
     init(slots: [AccountSlot]) {
+        self.init(slots: slots, relay: nil)
+    }
+
+    private init(slots: [AccountSlot], relay: ((UUID, String) -> Void)?) {
         self.slots = slots
+        self.compose = relay
         _store = StateObject(wrappedValue: WorkspaceStore(slots: slots))
     }
 
@@ -143,9 +165,7 @@ struct WorkspaceView: View {
 
     var body: some View {
         Group {
-            if slots.count != 10 || Set(slots.map(\.id)).count != 10 {
-                ContentUnavailableView(text("Diperlukan 10 profil Muse", "10 Muse profiles required"), systemImage: "person.3")
-            } else if store.storageFailed {
+            if store.storageFailed {
                 ContentUnavailableView(text("Penyimpanan lokal tidak tersedia", "Local storage unavailable"), systemImage: "externaldrive")
             } else {
                 NavigationStack { overview }
@@ -153,21 +173,18 @@ struct WorkspaceView: View {
         }
         .preferredColorScheme(.light)
         .onChange(of: slots.map(\.id), initial: true) {
-            if !slots.contains(where: { $0.id == store.selectedProfile }), let first = slots.first {
-                store.selectedProfile = first.id
-            }
-        }
-    }
-
-    private var profilePicker: some View {
-        Picker(text("Profil aktif", "Active profile"), selection: $store.selectedProfile) {
-            ForEach(slots) { slot in Text(slot.name).tag(slot.id) }
+            store.reconcileSelection(with: slots)
         }
     }
 
     private var overview: some View {
         List {
-            Section { profilePicker }
+            Section {
+                Text(text(workspaceScope.id, workspaceScope.en)).font(.footnote).foregroundStyle(.secondary)
+                if slots.isEmpty {
+                    Text(text("Belum ada profil Muse tersimpan", "No saved Muse profiles")).foregroundStyle(.secondary)
+                } else { WorkspaceProfilePicker(slots: slots, english: english, selection: $store.selectedProfile) }
+            }
             Section {
                 NavigationLink("Muse Talk") { talk }
                 NavigationLink(text("Polling", "Polls")) { polls }
@@ -201,13 +218,11 @@ struct WorkspaceView: View {
                     }
                 }
             }
-            Section { Text(text("Semua data ini hanya tersimpan di perangkat ini. Tidak ada pengguna jarak jauh atau sinkronisasi jaringan.", "All data stays on this device. There are no remote users or network sync."))
-                .font(.footnote).foregroundStyle(.secondary) }
         }.navigationTitle(text("Ruang Kerja Muse", "Muse Workspace"))
     }
 
     private var talk: some View {
-        TalkView(slots: slots, store: store, english: english)
+        TalkView(slots: slots, store: store, english: english, compose: compose)
     }
 
     private var polls: some View {
@@ -219,7 +234,7 @@ struct WorkspaceView: View {
     }
 
     private var resources: some View {
-        ResourceView(slots: slots, store: store, english: english)
+        ResourceView(slots: slots, store: store, english: english, compose: compose)
     }
 }
 
@@ -250,18 +265,53 @@ private struct AddRoomButton: View {
     }
 }
 
+private struct WorkspaceProfilePicker: View {
+    let slots: [AccountSlot]
+    let english: Bool
+    @Binding var selection: UUID?
+
+    var body: some View {
+        Picker(english ? "Active profile" : "Profil aktif", selection: $selection) {
+            ForEach(slots) { slot in Text(slot.name).tag(Optional(slot.id)) }
+        }
+    }
+}
+
+private struct WorkspaceRelayMenu: View {
+    let slots: [AccountSlot]
+    let english: Bool
+    let message: String
+    let compose: ((UUID, String) -> Void)?
+
+    var body: some View {
+        if let compose, !slots.isEmpty {
+            Menu {
+                ForEach(slots) { slot in Button(slot.name) { compose(slot.id, message) } }
+            } label: {
+                Label(english ? "Relay to…" : "Relay ke…", systemImage: "arrowshape.turn.up.right")
+            }
+            .disabled(message.workspaceTrimmed.isEmpty)
+        }
+    }
+}
+
 @MainActor
 private struct TalkView: View {
     let slots: [AccountSlot]
     @ObservedObject var store: WorkspaceStore
     let english: Bool
+    let compose: ((UUID, String) -> Void)?
     @State private var draft = ""
+    @State private var pastedReply = ""
     private func text(_ id: String, _ en: String) -> String { english ? en : id }
     var body: some View {
         List {
             if let roomID = store.selectedRoom {
                 Section {
                     Picker(text("Ruang", "Room"), selection: $store.selectedRoom) { ForEach(store.snapshot.rooms) { room in Text("\(room.division) / \(room.name)").tag(Optional(room.id)) } }
+                    if !slots.isEmpty {
+                        WorkspaceProfilePicker(slots: slots, english: english, selection: $store.selectedProfile)
+                    }
                     TextField(text("Tulis pesan", "Write a message"), text: $draft, axis: .vertical)
                     Menu(text("Sisipkan @sebutan", "Insert @mention")) {
                         ForEach(slots.indices, id: \.self) { index in
@@ -272,26 +322,43 @@ private struct TalkView: View {
                             }
                         }
                     }
-                    Button(text("Kirim", "Post"), systemImage: "arrow.up.circle.fill") { store.post(draft.workspaceTrimmed, roomID: roomID, slots: slots); draft = "" }.disabled(draft.workspaceTrimmed.isEmpty)
-                } header: { Text(text("Talk lokal", "Local Talk")) }
+                    .disabled(slots.isEmpty)
+                    Button(text("Simpan pesan lokal", "Post locally"), systemImage: "arrow.up.circle.fill") { store.post(draft.workspaceTrimmed, roomID: roomID, slots: slots); draft = "" }
+                        .disabled(draft.workspaceTrimmed.isEmpty || store.selectedProfile == nil)
+                } header: { Text(text("Talk lokal", "Local Talk")) } footer: { Text(text(workspaceScope.id, workspaceScope.en)) }
                 Section(text("Pesan", "Messages")) {
                     ForEach(store.snapshot.messages.reversed().filter { $0.roomID == roomID }) { message in
                         VStack(alignment: .leading) {
                             Text(slots.first { $0.id == message.profileID }?.name ?? text("Profil lama", "Former profile"))
                                 .font(.headline).foregroundStyle(.tint)
+                            if message.isMuseReply == true {
+                                Text(text("Balasan Muse ditempel", "Pasted Muse reply")).font(.caption).foregroundStyle(.secondary)
+                            }
                             Text(message.text)
                             let names = message.mentions.compactMap { id in slots.first { $0.id == id }?.name }
                             if !names.isEmpty {
                                 Text(names.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary)
                             }
+                            WorkspaceRelayMenu(slots: slots.filter { $0.id != message.profileID }, english: english, message: message.text, compose: compose)
                         }
                     }
+                }
+                Section(text("Balasan Muse", "Muse reply")) {
+                    TextField(text("Tempel balasan Muse", "Paste Muse reply"), text: $pastedReply, axis: .vertical)
+                    if compose != nil {
+                        Text(text("Untuk meneruskan balasan, ketuk Relay pada pesan yang tersimpan.", "To forward a reply, tap Relay on the saved message."))
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                    Button(text("Simpan balasan lokal", "Save local reply")) {
+                        store.post(pastedReply.workspaceTrimmed, roomID: roomID, slots: slots, isMuseReply: true)
+                        pastedReply = ""
+                    }.disabled(pastedReply.workspaceTrimmed.isEmpty || store.selectedProfile == nil)
                 }
             } else { ContentUnavailableView(text("Buat ruang terlebih dahulu", "Create a room first"), systemImage: "bubble.left") }
         }
         .navigationTitle("Talk")
-        .onChange(of: store.selectedRoom) { draft = "" }
-        .onChange(of: store.selectedProfile) { draft = "" }
+        .onChange(of: store.selectedRoom) { draft = ""; pastedReply = "" }
+        .onChange(of: store.selectedProfile) { draft = ""; pastedReply = "" }
     }
 }
 
@@ -321,11 +388,12 @@ private struct PollView: View {
                 Section(poll.question) {
                     ForEach(poll.options.indices, id: \.self) { index in
                         let count = slots.filter { poll.votes[$0.id] == index }.count
-                        let selected = poll.votes[store.selectedProfile] == index
+                        let selected = store.selectedProfile.flatMap { poll.votes[$0] } == index
                         Button { store.vote(poll.id, option: index) } label: {
                             Label("\(poll.options[index]) (\(count))", systemImage: selected ? "checkmark.circle.fill" : "circle")
                         }
                         .accessibilityAddTraits(selected ? .isSelected : [])
+                        .disabled(store.selectedProfile == nil)
                     }
                 }
             }
@@ -349,7 +417,7 @@ private struct RequestView: View {
             } footer: {
                 Text(text("Hanya permintaan lokal baru. Tidak mengubah izin Muse.ai.", "Only new local requests. Does not change Muse.ai permissions."))
             }
-            Section(text("Kirim permintaan izin", "Submit a permission request")) { TextField(text("Izin yang diminta", "Permission requested"), text: $draft); Button(text("Kirim", "Submit")) { store.submitRequest(draft.workspaceTrimmed); draft = "" }.disabled(draft.workspaceTrimmed.isEmpty) }
+            Section(text("Kirim permintaan izin", "Submit a permission request")) { TextField(text("Izin yang diminta", "Permission requested"), text: $draft); Button(text("Kirim", "Submit")) { store.submitRequest(draft.workspaceTrimmed); draft = "" }.disabled(draft.workspaceTrimmed.isEmpty || store.selectedProfile == nil) }
             ForEach(Array(store.snapshot.requests.reversed())) { request in
                 Section {
                     Text(request.text)
@@ -375,22 +443,59 @@ private struct ResourceView: View {
     let slots: [AccountSlot]
     @ObservedObject var store: WorkspaceStore
     let english: Bool
+    let compose: ((UUID, String) -> Void)?
     @State private var title = ""
     @State private var content = ""
     @State private var skillName = ""
+    @State private var skillInstructions = ""
     private func text(_ id: String, _ en: String) -> String { english ? en : id }
     var body: some View {
         List {
             Section(text("Stok konten", "Content stock")) {
-                ForEach(store.snapshot.stock) { item in VStack(alignment: .leading) { Text(item.title).font(.headline); Text(item.body).lineLimit(3); Button(text("Salin", "Copy"), systemImage: "doc.on.doc") { store.copy(item.body) }.buttonStyle(.bordered) } }.onDelete { store.snapshot.stock.remove(atOffsets: $0) }
-                TextField(text("Judul", "Title"), text: $title); TextField(text("Isi", "Content"), text: $content, axis: .vertical)
+                ForEach($store.snapshot.stock) { $item in
+                    VStack(alignment: .leading) {
+                        TextField(text("Judul", "Title"), text: $item.title)
+                        TextField(text("Instruksi yang dapat dipakai ulang", "Reusable instructions"), text: $item.body, axis: .vertical)
+                        HStack {
+                            Button(text("Salin", "Copy"), systemImage: "doc.on.doc") { store.copy(item.body) }.buttonStyle(.bordered)
+                            WorkspaceRelayMenu(slots: slots, english: english, message: item.body, compose: compose)
+                        }
+                    }
+                }.onDelete { store.snapshot.stock.remove(atOffsets: $0) }
+                TextField(text("Judul baru", "New title"), text: $title)
+                TextField(text("Instruksi baru", "New instructions"), text: $content, axis: .vertical)
                 Button(text("Simpan konten", "Save content")) { store.snapshot.stock.append(WorkspaceStock(title: title.workspaceTrimmed, body: content)); title = ""; content = "" }.disabled(title.workspaceTrimmed.isEmpty || content.workspaceTrimmed.isEmpty)
             }
             Section(text("Keahlian profil aktif", "Active profile skills")) {
-                ForEach(store.snapshot.skills.filter { $0.ownerID == store.selectedProfile }) { skill in VStack(alignment: .leading) { Text(skill.name).font(.headline); Menu(text("Pindahkan ke profil", "Transfer to profile")) { ForEach(slots.filter { $0.id != store.selectedProfile }) { slot in Button(slot.name) { store.transfer(skill, to: slot.id) } } } } }
-                TextField(text("Nama keahlian", "Skill name"), text: $skillName)
-                Button(text("Tambah keahlian", "Add skill")) { store.snapshot.skills.append(WorkspaceSkill(name: skillName.workspaceTrimmed, ownerID: store.selectedProfile)); skillName = "" }.disabled(skillName.workspaceTrimmed.isEmpty)
+                if !slots.isEmpty {
+                    WorkspaceProfilePicker(slots: slots, english: english, selection: $store.selectedProfile)
+                }
+                ForEach($store.snapshot.skills) { $skill in
+                    if skill.ownerID == store.selectedProfile {
+                        let destinations = slots.filter { $0.id != skill.ownerID }
+                        VStack(alignment: .leading) {
+                            TextField(text("Nama keahlian", "Skill name"), text: $skill.name)
+                            TextField(text("Instruksi yang dapat dipakai ulang", "Reusable instructions"), text: Binding(get: { skill.instructions ?? "" }, set: { skill.instructions = $0 }), axis: .vertical)
+                            if !destinations.isEmpty {
+                                Menu(text("Pindahkan ke profil lokal", "Transfer to local profile")) {
+                                    ForEach(destinations) { slot in Button(slot.name) { store.transfer(skill, to: slot.id) } }
+                                }
+                            }
+                            WorkspaceRelayMenu(slots: slots, english: english, message: skill.instructions ?? "", compose: compose)
+                        }
+                    }
+                }
+                if let selectedProfile = store.selectedProfile {
+                    TextField(text("Nama keahlian baru", "New skill name"), text: $skillName)
+                    TextField(text("Instruksi keahlian", "Skill instructions"), text: $skillInstructions, axis: .vertical)
+                    Button(text("Tambah keahlian", "Add skill")) {
+                        store.snapshot.skills.append(WorkspaceSkill(name: skillName.workspaceTrimmed, ownerID: selectedProfile, instructions: skillInstructions))
+                        skillName = ""; skillInstructions = ""
+                    }.disabled(skillName.workspaceTrimmed.isEmpty || skillInstructions.workspaceTrimmed.isEmpty)
+                }
             }
-        }.navigationTitle(text("Sumber", "Resources"))
+        }
+        .navigationTitle(text("Sumber", "Resources"))
+        .onChange(of: store.selectedProfile) { skillName = ""; skillInstructions = "" }
     }
 }
