@@ -50,11 +50,19 @@ struct RootView: View {
             List {
                 Section(english ? "Muse profiles" : "Profil Muse") {
                     if store.slots.isEmpty {
-                        ContentUnavailableView {
-                            Label(english ? "No profiles yet" : "Belum ada profil", systemImage: "person.crop.circle.badge.plus")
-                        } description: {
+                        VStack(spacing: 14) {
+                            Image(systemName: "person.crop.circle.badge.plus")
+                                .font(.largeTitle).foregroundStyle(.tint).accessibilityHidden(true)
+                            Text(english ? "No profiles yet" : "Belum ada profil").font(.title3.bold())
                             Text(english ? "Sign in to Muse, then save your profile." : "Masuk ke Muse, lalu simpan profil Anda.")
-                        } actions: { addButton.buttonStyle(.borderedProminent) }
+                                .foregroundStyle(.secondary)
+                            Button { setupProfile = AccountSlot(id: UUID(), name: "") } label: {
+                                Text(english ? "Add Muse account" : "Tambah akun Muse")
+                                    .font(.headline).padding(.horizontal, 12).padding(.vertical, 6)
+                            }
+                            .buttonStyle(.borderedProminent).disabled(store.unavailable)
+                        }
+                        .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.vertical, 28)
                     }
                     ForEach(store.slots) { slot in
                         Button { if store.open(slot.id, retainOthers: retainSessions) { tab = 2 } } label: { profileRow(slot) }
