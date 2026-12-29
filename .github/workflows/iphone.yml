@@ -21,7 +21,7 @@ jobs:
           test -x Payload/MuseHub.app/MuseHub
           plutil -lint Payload/MuseHub.app/Info.plist Payload/MuseHub.app/PrivacyInfo.xcprivacy
           otool -L Payload/MuseHub.app/MuseHub
-          lipo -verify_arch Payload/MuseHub.app/MuseHub arm64
+          lipo Payload/MuseHub.app/MuseHub -verify_arch arm64
           zip -qr MuseHub-unsigned.ipa Payload
           unzip -t MuseHub-unsigned.ipa
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

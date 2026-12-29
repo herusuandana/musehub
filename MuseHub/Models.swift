@@ -68,11 +68,15 @@ final class AccountStore: ObservableObject {
         results.removeAll()
         for (index, page) in browsers.sorted(by: { $0.key < $1.key }) {
             guard !page.isLoading else { results[index] = "Masih memuat"; continue }
-            do {
-                let result = try await page.callAsyncJavaScript(Self.submit,
-                    arguments: ["message": message], in: nil, in: .page)
-                results[index] = result as? String ?? "Tidak ada konfirmasi"
-            } catch { results[index] = error.localizedDescription }
+            let status: String = await withCheckedContinuation { continuation in
+                page.callAsyncJavaScript(Self.submit, arguments: ["message": message], in: nil, in: .page) { result in
+                    switch result {
+                    case .success(let value): continuation.resume(returning: value as? String ?? "Tidak ada konfirmasi")
+                    case .failure(let error): continuation.resume(returning: error.localizedDescription)
+                    }
+                }
+            }
+            results[index] = status
         }
     }
 
