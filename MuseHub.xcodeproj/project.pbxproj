@@ -6,6 +6,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A00000010000000000000006 = {isa = PBXBuildFile; fileRef = A00000110000000000000006; };
 		A00000010000000000000001 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000110000000000000001 /* App.swift */; };
 		A00000010000000000000002 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000110000000000000002 /* Models.swift */; };
 		A00000010000000000000003 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000110000000000000003 /* RootView.swift */; };
@@ -13,6 +14,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		A00000110000000000000006 = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A00000100000000000000001 /* MuseHub.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MuseHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A00000110000000000000001 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		A00000110000000000000002 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
@@ -27,7 +29,7 @@
 
 /* Begin PBXGroup section */
 		A00000300000000000000001 = {isa = PBXGroup; children = (A00000300000000000000002, A00000300000000000000003); sourceTree = "<group>"; };
-		A00000300000000000000002 /* MuseHub */ = {isa = PBXGroup; children = (A00000110000000000000001, A00000110000000000000002, A00000110000000000000003, A00000110000000000000004, A00000110000000000000005); path = MuseHub; sourceTree = "<group>"; };
+		A00000300000000000000002 /* MuseHub */ = {isa = PBXGroup; children = (A00000110000000000000001, A00000110000000000000002, A00000110000000000000003, A00000110000000000000004, A00000110000000000000005, A00000110000000000000006); path = MuseHub; sourceTree = "<group>"; };
 		A00000300000000000000003 /* Products */ = {isa = PBXGroup; children = (A00000100000000000000001); name = Products; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
@@ -40,7 +42,7 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		A00000200000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A00000200000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000010000000000000006); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
