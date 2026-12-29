@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - name: Verify profile persistence
         run: |
-          swiftc MuseHub/Profiles.swift MuseHub/ProjectData.swift MuseHub/ProjectRemote.swift Checks/main.swift -o "$RUNNER_TEMP/check-profiles"
+          swiftc MuseHub/Profiles.swift Checks/main.swift -o "$RUNNER_TEMP/check-profiles"
           "$RUNNER_TEMP/check-profiles"
       - name: Build IPA
         run: |

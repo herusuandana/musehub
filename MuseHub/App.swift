@@ -3,10 +3,9 @@ import SwiftUI
 @main
 struct MuseHubApp: App {
     @StateObject private var store = AccountStore()
-    @StateObject private var project = ProjectHubStore()
     var body: some Scene {
         WindowGroup {
-            RootView().environmentObject(store).environmentObject(project)
+            RootView().environmentObject(store)
                 #if targetEnvironment(simulator)
                 .onAppear {
                     if ProcessInfo.processInfo.arguments.contains("--check-launch") {
