@@ -1,0 +1,63 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A00000010000000000000001 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000110000000000000001 /* App.swift */; };
+		A00000010000000000000002 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000110000000000000002 /* Models.swift */; };
+		A00000010000000000000003 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000110000000000000003 /* RootView.swift */; };
+		A00000010000000000000004 /* MuseWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000110000000000000004 /* MuseWebView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A00000100000000000000001 /* MuseHub.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MuseHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000110000000000000001 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		A00000110000000000000002 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		A00000110000000000000003 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		A00000110000000000000004 /* MuseWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MuseWebView.swift; sourceTree = "<group>"; };
+		A00000110000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A00000210000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A00000300000000000000001 = {isa = PBXGroup; children = (A00000300000000000000002, A00000300000000000000003); sourceTree = "<group>"; };
+		A00000300000000000000002 /* MuseHub */ = {isa = PBXGroup; children = (A00000110000000000000001, A00000110000000000000002, A00000110000000000000003, A00000110000000000000004, A00000110000000000000005); path = MuseHub; sourceTree = "<group>"; };
+		A00000300000000000000003 /* Products */ = {isa = PBXGroup; children = (A00000100000000000000001); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A00000400000000000000001 /* MuseHub */ = {isa = PBXNativeTarget; buildConfigurationList = A00000500000000000000002; buildPhases = (A00000200000000000000001, A00000210000000000000001, A00000200000000000000002); buildRules = (); dependencies = (); name = MuseHub; productName = MuseHub; productReference = A00000100000000000000001; productType = "com.apple.product-type.application"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A00000600000000000000001 /* Project object */ = {isa = PBXProject; attributes = {LastUpgradeCheck = 1500;}; buildConfigurationList = A00000500000000000000001; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A00000300000000000000001; productRefGroup = A00000300000000000000003; projectDirPath = ""; projectRoot = ""; targets = (A00000400000000000000001); };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A00000200000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A00000200000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000010000000000000001, A00000010000000000000002, A00000010000000000000003, A00000010000000000000004); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A00000700000000000000001 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; INFOPLIST_FILE = MuseHub/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.heru.musehub; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1"; }; name = Debug; };
+		A00000700000000000000002 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; INFOPLIST_FILE = MuseHub/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.heru.musehub; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1"; }; name = Release; };
+		A00000700000000000000003 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {}; name = Debug; };
+		A00000700000000000000004 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {}; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A00000500000000000000001 /* Build configuration list for PBXProject */ = {isa = XCConfigurationList; buildConfigurations = (A00000700000000000000003, A00000700000000000000004); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A00000500000000000000002 /* Build configuration list for PBXNativeTarget */ = {isa = XCConfigurationList; buildConfigurations = (A00000700000000000000001, A00000700000000000000002); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = A00000600000000000000001;
+}
