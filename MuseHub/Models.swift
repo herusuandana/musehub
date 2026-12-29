@@ -170,7 +170,6 @@ final class AccountStore: ObservableObject {
         }
     }
 
-    // ponytail: Hanya formulir chat yang dikenali. Gunakan API resmi bila tersedia.
     static let submit = #"""
     if (!['https://muse.ai','https://www.muse.ai'].includes(location.origin)) return en ? 'Not a Muse page' : 'Bukan halaman Muse';
     const fields = [...document.querySelectorAll('form textarea')].filter(t =>
@@ -187,6 +186,7 @@ final class AccountStore: ObservableObject {
     const button = buttons[0];
     if (button.disabled || !button.isConnected || button.getAttribute('aria-disabled') === 'true' || field.value !== message) return en ? 'Check draft' : 'Periksa draf';
     button.click();
+    if (typeof marker !== 'undefined') return true;
     return en ? 'Send tapped, check chat' : 'Kirim ditekan, periksa chat';
     """#
 }

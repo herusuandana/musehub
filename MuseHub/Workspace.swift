@@ -186,6 +186,7 @@ struct WorkspaceView: View {
                 } else { WorkspaceProfilePicker(slots: slots, english: english, selection: $store.selectedProfile) }
             }
             Section {
+                NavigationLink(text("Tim otonom", "Autonomous team")) { TeamView() }
                 NavigationLink("Muse Talk") { talk }
                 NavigationLink(text("Polling", "Polls")) { polls }
                 NavigationLink(text("Permintaan izin", "Permissions")) { requests }
