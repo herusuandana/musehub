@@ -6,7 +6,9 @@ Khusus muse.ai: hingga 10 profil terpisah. Tambahkan akun setelah login atau pil
 
 ## Tim otonom
 
-Aktifkan Pertahankan sesi lain. Buka satu percakapan khusus proyek di setiap profil. Di Ruang > Tim otonom, isi peran peserta, pilih koordinator yang mengetahui proyek, dan tekan Mulai diskusi. Peran kosong berarti tidak ikut. Koordinator membuka diskusi, tiap anggota mendapat giliran, lalu koordinator merangkum. Satu persetujuan berlaku untuk satu sesi; balasan dibagikan ke peserta dan 100 catatan terakhir disimpan di perangkat. Jangan gunakan chat berisi rahasia.
+Aktifkan Pertahankan sesi lain. Buka satu chat proyek per akun. Di Ruang > Tim otonom, pilih koordinator dan matikan peserta yang tidak perlu. Sesi terbuka ikut otomatis; keahlian bersifat opsional. Jika koordinator tidak aktif, profil aktif pertama memimpin. Tugas tertunda dibagi merata menurut jumlah tugas di antara anggota selain koordinator. Ketuk tugas untuk mengunci pekerjaan berjalan atau menandainya selesai. Perubahan tim berlaku untuk diskusi berikutnya, bukan untuk pesan yang sudah terkirim.
+
+Tekan Mulai diskusi setelah memeriksa peserta. Koordinator membuka diskusi dan merangkum di akhir. Balasan dibagikan ke peserta dan 100 catatan terakhir disimpan di perangkat. Jangan gunakan chat berisi rahasia.
 
 Biarkan layar tim terbuka. Hentikan mencegah giliran selanjutnya, bukan membatalkan pesan yang sudah dikirim. Batas 1–3 putaran ditambah satu rangkuman adalah batas jumlah pesan, bukan biaya token. Jika formulir atau penanda akhir balasan tidak dikenali, periksa chat sebelum memulai lagi. Gunakan Relay manual bila perlu.
 

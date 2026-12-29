@@ -52,3 +52,22 @@ var wrong = Discussion(members: team, rounds: 1)
 precondition(!wrong.accept("wrong", from: team[1].id) && wrong.next == nil)
 precondition(Discussion(members: team, rounds: 4).next == nil)
 precondition(Discussion(members: [team[0]], rounds: 1).next == nil)
+let jobs = migrated.jobs
+for count in 2...10 {
+    let users = Array(migrated.archived.prefix(count))
+    let assigned = TeamJob.distribute(jobs, among: users)
+    let sizes = users.dropFirst().map { assigned[$0.id, default: []].count }
+    precondition(assigned[users[0].id] == nil)
+    precondition((sizes.max() ?? 0) - (sizes.min() ?? 0) <= 1)
+    let ids = assigned.values.flatMap { $0.map(\.id) }
+    precondition(ids.count == jobs.count && Set(ids) == Set(jobs.map(\.id)))
+}
+var planned = saved
+planned.jobs[0].lockedTo = team[1].id
+planned.jobs[1].done = true
+try planned.save(to: defaults)
+let persisted = try Profiles.load(from: defaults)
+let balanced = TeamJob.distribute(persisted.jobs, among: team)
+precondition(balanced[team[1].id]?.first?.id == jobs[0].id || balanced[team[1].id]?.first?.id == planned.jobs[0].id)
+precondition(!balanced.values.joined().contains { $0.done })
+precondition(balanced[team[2].id]?.count == 4)

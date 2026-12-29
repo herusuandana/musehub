@@ -130,11 +130,29 @@ struct TeamView: View {
     @AppStorage("team.topic") private var topic = "Dunia Piko: koordinasikan progres, pembagian tugas dan rencana produksi berikutnya."
     @StateObject private var team = TeamSession()
     @State private var confirm = false
+    @State private var newJob = ""
+
+    private var roster: [AccountSlot] {
+        let active = store.slots.filter { $0.excluded != true && store.browsers[$0.id] != nil }
+        guard let first = active.first(where: { $0.id.uuidString == lead }) ?? active.first else { return [] }
+        return [first] + active.filter { $0.id != first.id }
+    }
+
+    private var assignments: [UUID: [TeamJob]] {
+        TeamJob.distribute(store.profiles.jobs, among: roster)
+    }
 
     private var members: [AccountSlot] {
-        let active = store.slots.filter { !($0.teamRole ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        guard let first = active.first(where: { $0.id.uuidString == lead }) else { return [] }
-        return [first] + active.filter { $0.id != first.id }
+        let jobs = assignments
+        return roster.enumerated().map { index, slot in
+            var member = slot
+            let titles = jobs[slot.id, default: []].map(\.title)
+            var duties = index == 0 ? ["Koordinator"] : []
+            if let role = slot.teamRole, !role.isEmpty { duties.append(role) }
+            duties += titles
+            member.teamRole = duties.isEmpty ? "Tinjau hasil tim, jangan ulangi tugas selesai" : duties.joined(separator: ", ")
+            return member
+        }
     }
 
     private var confirmation: String {
@@ -155,26 +173,34 @@ struct TeamView: View {
                 Button(english ? "Stop" : "Hentikan", role: .destructive) { team.stop() }
             } else {
                 Section(english ? "Team" : "Tim") {
-                    Text(english ? "Open a chat for each account. Assign a role to join; leave blank to exclude." : "Buka chat setiap akun. Isi peran untuk ikut, kosongkan untuk mengecualikan.")
+                    Text(english ? "Open sessions join automatically. Choose a coordinator or use the first open profile." : "Sesi terbuka otomatis ikut. Pilih koordinator atau gunakan profil terbuka pertama.")
                     ForEach(store.slots) { slot in
                         VStack(alignment: .leading) {
-                            Text(slot.name).font(.headline)
-                            TextField(english ? "Role" : "Peran", text: Binding(get: { slot.teamRole ?? "" }, set: { value in
+                            Toggle(slot.name, isOn: Binding(get: { slot.excluded != true }, set: { include in
+                                guard let i = store.slots.firstIndex(where: { $0.id == slot.id }) else { return }
+                                store.update { $0.saved[i].excluded = !include }
+                            }))
+                            TextField(english ? "Specialty (optional)" : "Keahlian (opsional)", text: Binding(get: { slot.teamRole ?? "" }, set: { value in
                                 guard let i = store.slots.firstIndex(where: { $0.id == slot.id }) else { return }
                                 store.update { $0.saved[i].teamRole = String(value.prefix(100)) }
                             }))
-                            if store.browsers[slot.id] == nil { Text(english ? "Chat closed" : "Chat belum dibuka").font(.caption) }
+                            if let member = members.first(where: { $0.id == slot.id }) {
+                                Text(member.teamRole ?? "").font(.subheadline).foregroundStyle(.tint)
+                            } else if slot.excluded != true {
+                                Text(english ? "Open chat to include" : "Buka chat agar ikut").font(.caption)
+                            }
                         }
                     }
                     Picker(english ? "Coordinator" : "Koordinator", selection: $lead) {
-                        Text(english ? "Choose" : "Pilih").tag("")
+                        Text(english ? "Automatic" : "Otomatis").tag("")
                         ForEach(store.slots) { Text($0.name).tag($0.id.uuidString) }
                     }
                 }
+                jobsSection
                 Section(english ? "Discussion" : "Diskusi") {
                     TextField(english ? "Goal" : "Tujuan", text: $topic, axis: .vertical)
                     Stepper("\(rounds) " + (english ? "rounds" : "putaran"), value: $rounds, in: 1...3)
-                    Text(english ? "Include the coordinator and at least one other role. Keep this screen open. Each turn can spend tokens." : "Isi peran koordinator dan minimal satu anggota. Biarkan layar ini terbuka. Setiap giliran dapat memakai token.").font(.footnote)
+                    Text(english ? "Open at least two chats. Keep this screen open. Each turn can spend tokens." : "Buka minimal dua chat. Biarkan layar ini terbuka. Setiap giliran dapat memakai token.").font(.footnote)
                     Button(english ? "Start discussion" : "Mulai diskusi") { confirm = true }
                         .disabled(!ready)
                         .confirmationDialog(english ? "Share replies automatically?" : "Bagikan jawaban otomatis?", isPresented: $confirm, titleVisibility: .visible) {
@@ -192,5 +218,42 @@ struct TeamView: View {
         .navigationTitle(english ? "Autonomous team" : "Tim otonom")
         .onDisappear { team.stop() }
         .onChange(of: phase) { _, state in if state != .active { team.stop() } }
+    }
+
+    private var jobsSection: some View {
+        Section {
+            ForEach(store.profiles.jobs) { job in
+                let owner = assignments.first { $0.value.contains(where: { $0.id == job.id }) }?.key
+                let name = roster.first { $0.id == owner }?.name
+                Menu {
+                    if let owner, !job.done {
+                        Button(english ? "In progress" : "Sedang dikerjakan") { setJob(job.id, owner, false) }
+                    }
+                    Button(english ? "Redistribute" : "Bagi ulang") { setJob(job.id, nil, false) }
+                    Button(english ? "Done" : "Selesai") { setJob(job.id, nil, true) }
+                } label: {
+                    VStack(alignment: .leading) {
+                        Label(job.title, systemImage: job.done ? "checkmark.circle.fill" : job.lockedTo == nil ? "arrow.triangle.branch" : "lock.fill")
+                        if !job.done { Text(name ?? (english ? "Waiting for account" : "Menunggu akun")).font(.caption) }
+                    }
+                }
+            }.onDelete { offsets in store.update { $0.jobs.remove(atOffsets: offsets) } }
+            HStack {
+                TextField(english ? "New task" : "Tugas baru", text: $newJob)
+                Button(english ? "Add" : "Tambah") {
+                    let title = newJob.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if store.update({ $0.jobs.append(TeamJob(title: title)) }) { newJob = "" }
+                }.disabled(newJob.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        } header: { Text(english ? "Work allocation" : "Pembagian tugas") }
+        footer: { Text(english ? "Tap a task to lock work in progress or mark it done. Only pending tasks move when the team changes." : "Ketuk tugas untuk mengunci yang sedang dikerjakan atau menandainya selesai. Hanya tugas tertunda yang dibagi ulang saat tim berubah.") }
+    }
+
+    private func setJob(_ id: UUID, _ owner: UUID?, _ done: Bool) {
+        guard let index = store.profiles.jobs.firstIndex(where: { $0.id == id }) else { return }
+        store.update { profiles in
+            profiles.jobs[index].lockedTo = owner
+            profiles.jobs[index].done = done
+        }
     }
 }
